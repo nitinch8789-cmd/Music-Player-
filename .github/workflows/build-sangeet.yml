@@ -30,7 +30,9 @@ jobs:
           unzip -q Sangeet_1_17_1_Widget_Crash_Fix_Project.zip -d extracted
           find extracted -name MainActivity.kt -print
           wc -l glass-style.patch
-          patch --verbose --batch --fuzz=3 -p1 -d extracted < glass-style.patch
+          git apply --check --directory=extracted glass-style.patch
+          git apply --verbose --directory=extracted glass-style.patch
+          git diff --no-index -- extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt <(unzip -p Sangeet_1_17_1_Widget_Crash_Fix_Project.zip sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt) || true
       - name: Build Glass debug APK
         run: |
           cd extracted/sangeet_work
