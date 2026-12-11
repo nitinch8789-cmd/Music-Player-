@@ -161,7 +161,7 @@ jobs:
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                   android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="5dp"
                   android:paddingEnd="5dp" android:paddingTop="2dp" android:paddingBottom="8dp">
-                  <View android:layout_width="7dp" android:layout_height="7dp" android:background="@drawable/widget_live_dot"/>
+                  <ImageView android:layout_width="7dp" android:layout_height="7dp" android:src="@drawable/widget_live_dot" android:contentDescription="Playing"/>
                   <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                       android:layout_marginStart="7dp" android:text="SANGEET  /  NOW PLAYING" android:textColor="#B8FFF3"
                       android:textStyle="bold" android:textSize="10sp" android:letterSpacing="0.10"/>
