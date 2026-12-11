@@ -250,7 +250,7 @@ jobs:
                       onPrevious = { controller?.seekToPreviousMediaItem() })
               }
           }
-  '''
+          '''
           if anchor not in s:
               raise SystemExit('Now-playing dialog insertion anchor not found')
           s = s.replace(anchor, popup + anchor, 1)
