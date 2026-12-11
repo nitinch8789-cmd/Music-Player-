@@ -34,66 +34,59 @@ jobs:
           git apply --verbose --directory=extracted glass-style.patch
           git diff --no-index -- extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt <(unzip -p Sangeet_1_17_1_Widget_Crash_Fix_Project.zip sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt) || true
 
-      - name: Remove custom background photo feature
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt")
-          s = p.read_text()
-          a = s.index("    var backgroundUri by remember")
-          b = s.index("    LaunchedEffect(controller)", a)
-          s = s[:a] + '    prefs.edit().remove("background_uri").apply()\n    var nightMode by remember { mutableStateOf(prefs.getBoolean("night_mode", true)) }\n\n' + s[b:]
-          a = s.index("        if (backgroundUri != null) {")
-          b = s.index("        Column(Modifier.fillMaxSize()", a)
-          s = s[:a] + s[b:]
-          a = s.index("            SettingsDialog(backgroundUri = backgroundUri")
-          b = s.index("        }\n        if (showEqualizer", a)
-          s = s[:a] + '            SettingsDialog(nightMode = nightMode,\n                onToggleNightMode = { nightMode = it; prefs.edit().putBoolean("night_mode", it).apply() },\n                onDismiss = { showSettings = false })\n' + s[b:]
-          a = s.index("private fun SettingsDialog(")
-          b = s.index(") {", a) + 3
-          s = s[:a] + 'private fun SettingsDialog(\n    nightMode: Boolean, onToggleNightMode: (Boolean) -> Unit,\n    onDismiss: () -> Unit\n) {' + s[b:]
-          a = s.rindex('            Divider(color = Color.White.copy(.12f))', 0, s.index('            Text("APP BACKGROUND"'))
-          b = s.index('            Text("Sangeet  •  Version', a)
-          s = s[:a] + s[b:]
-          if any(x in s for x in ("backgroundUri", "backgroundPicker", "APP BACKGROUND")):
-              raise SystemExit("Background photo references remain")
-          p.write_text(s)
-          print("Custom background photo removed.")
-          PY
-      - name: Apply fixed dark mode and requested wallpaper
+      - name: Apply dark-only mode and wallpaper
         run: |
           set -eux
           mkdir -p extracted/sangeet_work/app/src/main/res/drawable-nodpi
           base64 -d sangeet-background.webp.b64 > extracted/sangeet_work/app/src/main/res/drawable-nodpi/sangeet_background.webp
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt")
+          p = Path('extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt')
           s = p.read_text()
+          s = s.replace('var backgroundUri by remember { mutableStateOf(prefs.getString("background_uri", null)) }', 'prefs.edit().remove("background_uri").apply()')
+          a = s.index('    val backgroundPicker = rememberLauncherForActivityResult(')
+          b = s.index('\n\n    LaunchedEffect(controller)', a)
+          s = s[:a] + s[b+2:]
           s = s.replace('var nightMode by remember { mutableStateOf(prefs.getBoolean("night_mode", true)) }', 'val nightMode = true')
-          a = s.index('            SettingsDialog(nightMode = nightMode')
-          b = s.index('onDismiss = { showSettings = false })', a)
-          b = s.index('\n', b) + 1
-          s = s[:a] + '            SettingsDialog(onDismiss = { showSettings = false })\n' + s[b:]
-          a = s.index('private fun SettingsDialog(')
-          b = s.index(') {', a) + 3
-          s = s[:a] + 'private fun SettingsDialog(onDismiss: () -> Unit) {' + s[b:]
-          a = s.index('            Row(verticalAlignment = Alignment.CenterVertically) {', s.index('private fun SettingsDialog('))
+          a = s.index('        if (backgroundUri != null) {')
+          b = s.index('        Column(Modifier.fillMaxSize()', a)
+          s = s[:a] + s[b:]
+          old_call = '''            SettingsDialog(backgroundUri = backgroundUri, nightMode = nightMode,
+                  onToggleNightMode = { nightMode = it; prefs.edit().putBoolean("night_mode", it).apply() },
+                  onChooseBackground = { backgroundPicker.launch(arrayOf("image/*")) },
+                  onResetBackground = { backgroundUri = null; prefs.edit().remove("background_uri").apply() },
+                  onDismiss = { showSettings = false })'''
+          if old_call not in s: raise SystemExit('SettingsDialog invocation not found')
+          s = s.replace(old_call, '            SettingsDialog(onDismiss = { showSettings = false })')
+          old_sig = '''private fun SettingsDialog(
+              backgroundUri: String?, nightMode: Boolean, onToggleNightMode: (Boolean) -> Unit,
+              onChooseBackground: () -> Unit, onResetBackground: () -> Unit,
+              onDismiss: () -> Unit
+          ) {'''
+          if old_sig not in s: raise SystemExit('SettingsDialog signature not found')
+          s = s.replace(old_sig, 'private fun SettingsDialog(onDismiss: () -> Unit) {')
+          st = s.index('private fun SettingsDialog(')
+          a = s.index('            Row(verticalAlignment = Alignment.CenterVertically) {', st)
           b = s.index('            Divider(color = Color.White.copy(.12f))', a)
           s = s[:a] + s[b:]
-          a = s.index('    CompositionLocalProvider(LocalContentColor provides (if (nightMode)')
-          b = s.index('        Column(Modifier.fillMaxSize()', a)
-          bg = [
-              '    CompositionLocalProvider(LocalContentColor provides Color.White) {',
-              '    Box(Modifier.fillMaxSize()) {',
-              '        AsyncImage(model = R.drawable.sangeet_background, contentDescription = null,',
-              '            modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)',
-              '        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55000000), Color(0x99061717), Color(0x88000000)))))'
-          ]
-          s = s[:a] + '\n'.join(bg) + '\n' + s[b:]
-          if 'onToggleNightMode' in s or 'nightMode by remember' in s:
-              raise SystemExit('Day/night toggle remains')
+          a = s.index('            Text("APP BACKGROUND"', st)
+          b = s.index('            Text("Sangeet  •  Version', a)
+          s = s[:a] + s[b:]
+          marker = '    Box(Modifier.fillMaxSize().background(\n'
+          a = s.index(marker)
+          b = s.index('    )) {', a) + len('    )) {')
+          s = s[:a] + '    Box(Modifier.fillMaxSize().background(Color(0xFF07131F))) {' + s[b:]
+          insert = '''
+          AsyncImage(model = R.drawable.sangeet_background, contentDescription = null,
+              modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+          Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55000000), Color(0x99061717), Color(0x88000000)))))
+          '''
+          pos = s.index('        Column(Modifier.fillMaxSize()', a)
+          s = s[:pos] + insert + '\n' + s[pos:]
+          for token in ('backgroundUri', 'backgroundPicker', 'APP BACKGROUND', 'onToggleNightMode', 'onChooseBackground', 'onResetBackground'):
+              if token in s: raise SystemExit('leftover token: ' + token)
           p.write_text(s)
-          print('Dark-only mode and supplied wallpaper applied')
+          print('Applied requested wallpaper and locked app to dark mode; retained EqualizerDialog and all player functions.')
           PY
       - name: Build Glass debug APK
         run: |
