@@ -133,3 +133,4 @@
 +    Row(Modifier.clip(RoundedCornerShape(50.dp)).background(Brush.linearGradient(listOf(Color.White.copy(.18f), Color.White.copy(.055f))))
 +        .border(1.dp, Color.White.copy(.22f), RoundedCornerShape(50.dp)).padding(4.dp), verticalAlignment = Alignment.CenterVertically, content = content)
  }
+ 
