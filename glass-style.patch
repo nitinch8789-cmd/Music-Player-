@@ -114,6 +114,21 @@
              .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
              Row(verticalAlignment = Alignment.CenterVertically) {
                  Text("Equalizer", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+@@ -777,8 +777,12 @@
+ 
+ @Composable
+ private fun AlbumThumb(art: Uri?, modifier: Modifier = Modifier, large: Boolean = false) {
+-    Box(modifier.clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
+-        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A)))),
++    Box(modifier
++        .shadow(if (large) 20.dp else 8.dp, RoundedCornerShape(if (large) 30.dp else 14.dp),
++            ambientColor = Lilac.copy(alpha = if (large) .20f else .10f), spotColor = Accent.copy(alpha = .14f))
++        .clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
++        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A))))
++        .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(.48f), Lilac.copy(.24f), Color.White.copy(.12f))), RoundedCornerShape(if (large) 30.dp else 14.dp)),
+         contentAlignment = Alignment.Center
+     ) {
+         if (art != null) AsyncImage(model = art, contentDescription = "Album artwork", modifier = Modifier.fillMaxSize())
 @@ -788,13 +801,17 @@
  @Composable
  private fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
@@ -134,18 +149,3 @@
 +    Row(Modifier.clip(RoundedCornerShape(50.dp)).background(Brush.linearGradient(listOf(Color.White.copy(.18f), Color.White.copy(.055f))))
 +        .border(1.dp, Color.White.copy(.22f), RoundedCornerShape(50.dp)).padding(4.dp), verticalAlignment = Alignment.CenterVertically, content = content)
  }
-@@ -777,8 +777,12 @@
- 
- @Composable
- private fun AlbumThumb(art: Uri?, modifier: Modifier = Modifier, large: Boolean = false) {
--    Box(modifier.clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
--        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A)))),
-+    Box(modifier
-+        .shadow(if (large) 20.dp else 8.dp, RoundedCornerShape(if (large) 30.dp else 14.dp),
-+            ambientColor = Lilac.copy(alpha = if (large) .20f else .10f), spotColor = Accent.copy(alpha = .14f))
-+        .clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
-+        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A))))
-+        .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(.48f), Lilac.copy(.24f), Color.White.copy(.12f))), RoundedCornerShape(if (large) 30.dp else 14.dp)),
-         contentAlignment = Alignment.Center
-     ) {
-         if (art != null) AsyncImage(model = art, contentDescription = "Album artwork", modifier = Modifier.fillMaxSize())
