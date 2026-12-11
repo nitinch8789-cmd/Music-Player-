@@ -24,8 +24,13 @@ jobs:
           yes | sdkmanager --licenses
       - name: Extract original project and apply Glass-only style patch
         run: |
+          set -eux
+          pwd
+          ls -lah
           unzip -q Sangeet_1_17_1_Widget_Crash_Fix_Project.zip -d extracted
-          patch --batch -p1 -d extracted < glass-style.patch
+          find extracted -name MainActivity.kt -print
+          wc -l glass-style.patch
+          patch --verbose --batch --fuzz=3 -p1 -d extracted < glass-style.patch
       - name: Build Glass debug APK
         run: |
           cd extracted/sangeet_work
