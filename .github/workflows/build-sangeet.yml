@@ -37,8 +37,6 @@ jobs:
       - name: Apply dark-only mode and wallpaper
         run: |
           set -eux
-          mkdir -p extracted/sangeet_work/app/src/main/res/drawable-nodpi
-          base64 -d sangeet-background.webp.b64 > extracted/sangeet_work/app/src/main/res/drawable-nodpi/sangeet_background.jpg
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -68,9 +66,10 @@ jobs:
           b = s.index('    )) {', a) + len('    )) {')
           s = s[:a] + '    Box(Modifier.fillMaxSize().background(Color(0xFF07131F))) {' + s[b:]
           insert = '''
-          AsyncImage(model = R.drawable.sangeet_background, contentDescription = null,
-              modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-          Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55000000), Color(0x99061717), Color(0x88000000)))))
+          Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF050914), Color(0xFF101B35), Color(0xFF07131F)))))
+          Box(Modifier.align(Alignment.TopEnd).offset(x = 90.dp, y = 95.dp).size(290.dp).blur(105.dp).background(Color(0xFF6C4DFF).copy(alpha = .28f), CircleShape))
+          Box(Modifier.align(Alignment.BottomStart).offset(x = (-85).dp, y = (-40).dp).size(310.dp).blur(115.dp).background(Color(0xFF00B8D9).copy(alpha = .19f), CircleShape))
+          Box(Modifier.align(Alignment.CenterEnd).offset(x = 110.dp, y = 220.dp).size(190.dp).blur(90.dp).background(Color(0xFF3157B7).copy(alpha = .20f), CircleShape))
           '''
           pos = s.index('        Column(Modifier.fillMaxSize()', a)
           s = s[:pos] + insert + '\n' + s[pos:]
