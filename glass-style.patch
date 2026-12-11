@@ -71,7 +71,7 @@
                              Icon(Icons.Default.Close, contentDescription = "Close player", tint = Color.White)
                          }
                      }
-@@ -564,13 +573,14 @@
+@@ -564,13 +573,13 @@
                          }
                      }
                      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -79,8 +79,8 @@
 +                        IconButton(onClick = { controller?.seekToPreviousMediaItem() }, modifier = Modifier.size(66.dp).clip(CircleShape).background(Color.White.copy(.14f)).border(1.dp, Color.White.copy(.24f), CircleShape)) {
                              Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", tint = Color.White, modifier = Modifier.size(42.dp))
                          }
-                         -IconButton(onClick = { if (controller?.isPlaying == true) controller.pause() else controller?.play() }, modifier = Modifier.size(88.dp).background(Brush.linearGradient(listOf(Accent, Lilac)), CircleShape)) {
-+IconButton(onClick = { if (controller?.isPlaying == true) controller.pause() else controller?.play() }, modifier = Modifier.size(88.dp).shadow(18.dp, CircleShape, ambientColor = Lilac.copy(.22f), spotColor = Accent.copy(.18f)).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(.32f), Accent, Lilac)), CircleShape).border(1.dp, Color.White.copy(.38f), CircleShape)) {
+-                        IconButton(onClick = { if (controller?.isPlaying == true) controller.pause() else controller?.play() }, modifier = Modifier.size(88.dp).background(Brush.linearGradient(listOf(Accent, Lilac)), CircleShape)) {
++                        IconButton(onClick = { if (controller?.isPlaying == true) controller.pause() else controller?.play() }, modifier = Modifier.size(88.dp).shadow(18.dp, CircleShape, ambientColor = Lilac.copy(.22f), spotColor = Accent.copy(.18f)).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(.32f), Accent, Lilac)), CircleShape).border(1.dp, Color.White.copy(.38f), CircleShape)) {
                              Icon(if (controller?.isPlaying == true) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = if (controller?.isPlaying == true) "Pause" else "Play", tint = Ink, modifier = Modifier.size(50.dp))
                          }
 -                        IconButton(onClick = { controller?.seekToNextMediaItem() }, modifier = Modifier.size(66.dp).background(Color.White.copy(.14f), CircleShape)) {
