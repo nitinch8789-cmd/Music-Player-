@@ -3,3 +3,5 @@ Glass-only styling patch is applied by .github/workflows/build-sangeet.yml befor
 Patch corrected and validated with GNU patch --dry-run.
 
 Unified diff regenerated directly from original and Glass source files; hunk counts are exact.
+
+Diagnostics enabled for the next build.
