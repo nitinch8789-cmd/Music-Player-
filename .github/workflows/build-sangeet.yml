@@ -121,7 +121,7 @@ jobs:
           if imp not in s:
               anchor = 'import androidx.compose.ui.draw.clip'
               if anchor not in s: raise SystemExit('Compose draw import anchor not found')
-              s = s.replace(anchor, anchor + '\\n' + imp, 1)
+              s = s.replace(anchor, anchor + '\n' + imp, 1)
           anchor = '                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))'
           replacement = '''                Row(Modifier.fillMaxWidth()
                     .drawBehind {
