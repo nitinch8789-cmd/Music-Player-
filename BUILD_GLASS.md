@@ -7,3 +7,5 @@ Unified diff regenerated directly from original and Glass source files; hunk cou
 Diagnostics enabled for the next build.
 
 Use git apply preflight in build.
+
+Unified diff hunk lengths recalculated from the actual patch body.
