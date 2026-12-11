@@ -51,7 +51,7 @@ jobs:
           a = s.index('        if (backgroundUri != null) {')
           b = s.index('        Column(Modifier.fillMaxSize()', a)
           s = s[:a] + s[b:]
-          old_call = '''            SettingsDialog(backgroundUri = backgroundUri, nightMode = nightMode,
+          import re
                   onToggleNightMode = { nightMode = it; prefs.edit().putBoolean("night_mode", it).apply() },
                   onChooseBackground = { backgroundPicker.launch(arrayOf("image/*")) },
                   onResetBackground = { backgroundUri = null; prefs.edit().remove("background_uri").apply() },
