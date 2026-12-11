@@ -1,6 +1,43 @@
 --- a/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt
 +++ b/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt
-@@ -210,8 +210,8 @@
+@@ -171,15 +171,26 @@
+ 
+     CompositionLocalProvider(LocalContentColor provides (if (nightMode) Color.White else Color(0xFF142522))) {
+     Box(Modifier.fillMaxSize().background(
+-        Brush.verticalGradient(if (nightMode) listOf(Color(0xFF061817), Color(0xFF102B28), Color(0xFF071B1A)) else listOf(Color(0xFFF1F8F4), Color(0xFFDDEFE7), Color(0xFFF7FBF8)))
++        Brush.verticalGradient(if (nightMode) listOf(Color(0xFF050D18), Color(0xFF101D32), Color(0xFF07131F)) else listOf(Color(0xFFF1F8F4), Color(0xFFDDEFE7), Color(0xFFF7FBF8)))
+     )) {
++        // Soft ambient colour pools create depth behind translucent glass surfaces.
++        if (nightMode) {
++            Box(Modifier.align(Alignment.TopEnd).offset(x = 74.dp, y = 82.dp).size(250.dp).blur(82.dp).background(Color(0xFF27C6B2).copy(alpha = .24f), CircleShape))
++            Box(Modifier.align(Alignment.CenterStart).offset(x = (-105).dp, y = 18.dp).size(230.dp).blur(88.dp).background(Color(0xFF7C5CFF).copy(alpha = .19f), CircleShape))
++            Box(Modifier.align(Alignment.BottomEnd).offset(x = 48.dp, y = 55.dp).size(220.dp).blur(86.dp).background(Color(0xFF35A7FF).copy(alpha = .16f), CircleShape))
++        }
+         if (backgroundUri != null) {
+             AsyncImage(model = Uri.parse(backgroundUri), contentDescription = null,
+                 modifier = Modifier.fillMaxSize().alpha(.22f))
+         }
+         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 18.dp)) {
+             Spacer(Modifier.height(12.dp))
+-            Row(verticalAlignment = Alignment.CenterVertically) {
++            Box(Modifier.fillMaxWidth().shadow(18.dp, RoundedCornerShape(26.dp), ambientColor = Lilac.copy(.16f), spotColor = Accent.copy(.10f))
++                .clip(RoundedCornerShape(26.dp))
++                .background(Brush.linearGradient(listOf(Color.White.copy(.19f), Color.White.copy(.075f), Color(0x331D7180))))
++                .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(.42f), Lilac.copy(.24f), Color.White.copy(.10f))), RoundedCornerShape(26.dp))) {
++                Box(Modifier.fillMaxWidth().height(32.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(listOf(Color.White.copy(.13f), Color.Transparent))))
++                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                 Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Accent, Lilac))), contentAlignment = Alignment.Center) {
+                     if (currentSong?.art != null) {
+                         AsyncImage(model = currentSong.art, contentDescription = "Now playing artwork", modifier = Modifier.fillMaxSize())
+@@ -201,6 +212,7 @@
+                 AnimatedEqualizerButton { showEqualizer = true }
+                 Spacer(Modifier.width(5.dp))
+                 GlassIcon(Icons.Default.Settings, "Settings") { showSettings = true }
++                }
+             }
+             Spacer(Modifier.height(22.dp))
+             if (showSearch) {
+@@ -210,14 +222,17 @@
                      trailingIcon = { IconButton(onClick = { search = ""; showSearch = false }) { Icon(Icons.Default.Close, null) } },
                      singleLine = true, shape = RoundedCornerShape(18.dp),
                      colors = OutlinedTextFieldDefaults.colors(
@@ -11,7 +48,18 @@
                      )
                  )
                  Spacer(Modifier.height(15.dp))
-@@ -302,10 +302,13 @@
+             }
+             if (activeTab == "Library") {
+-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
++                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
++                    .background(Brush.linearGradient(listOf(Color.White.copy(.13f), Color.White.copy(.035f))))
++                    .border(1.dp, Color.White.copy(.16f), RoundedCornerShape(22.dp)).padding(vertical = 11.dp),
++                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                     Text("Gaane", style = MaterialTheme.typography.headlineLarge.copy(
+                         fontFamily = androidx.compose.ui.text.font.FontFamily.Cursive,
+                         letterSpacing = 1.8.sp
+@@ -302,11 +317,14 @@
+ 
  @Composable
  private fun BottomNavigationBar(activeTab: String, onSelect: (String) -> Unit) {
 -    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(RoundedCornerShape(24.dp)).background(Color.White.copy(.08f)).padding(5.dp)) {
@@ -27,32 +75,32 @@
                  .clickable { onSelect(label) }.padding(vertical = 13.dp),
                  horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                  Icon(icon, null, tint = if (selected) Accent else Color(0xFFAAC8C0), modifier = Modifier.size(19.dp))
-@@ -324,7 +327,9 @@
+@@ -324,7 +342,9 @@
          transition.animateFloat(initialValue = .25f + i * .08f, targetValue = .85f - i * .08f,
              animationSpec = infiniteRepeatable(tween(420 + i * 90), repeatMode = RepeatMode.Reverse), label = "eq-$i")
      }
 -    Row(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(.10f)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
 +    Row(Modifier.size(48.dp).shadow(8.dp, CircleShape).clip(CircleShape)
-+        .background(Brush.linearGradient(listOf(Color.White.copy(.23f), Color.White.copy(.075f))))
-+        .border(1.dp, Color.White.copy(.30f), CircleShape).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
++        .background(Brush.linearGradient(listOf(Color.White.copy(.19f), Color.White.copy(.055f))))
++        .border(1.dp, Color.White.copy(.24f), CircleShape).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
          horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
          val colors = listOf(Color(0xFFFF5D8F), Color(0xFFFFB84D), Color(0xFFB9F36A), Color(0xFF4DD9C8), Color(0xFF7A9CFF))
          heights.forEachIndexed { index, value ->
-@@ -386,8 +391,11 @@
+@@ -386,8 +406,11 @@
  @Composable
  private fun SongRow(song: Song, isPlaying: Boolean, onClick: () -> Unit) {
      Row(
 -        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
 -            .background(Brush.linearGradient(listOf(Color(0xCC173A35), Color(0xAA142A2B))))
 +        Modifier.fillMaxWidth()
-+            .shadow(16.dp, RoundedCornerShape(20.dp), ambientColor = Lilac.copy(alpha = .16f), spotColor = Accent.copy(alpha = .12f))
++            .shadow(10.dp, RoundedCornerShape(20.dp), ambientColor = Lilac.copy(alpha = .10f), spotColor = Accent.copy(alpha = .08f))
 +            .clip(RoundedCornerShape(20.dp))
-+            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .17f), Color(0xAA1B4943), Color.White.copy(alpha = .065f))))
-+            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .34f), Lilac.copy(alpha = .22f), Color.White.copy(alpha = .10f))), RoundedCornerShape(20.dp))
++            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .13f), Color(0x991B4943), Color.White.copy(alpha = .045f))))
++            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .28f), Lilac.copy(alpha = .16f), Color.White.copy(alpha = .07f))), RoundedCornerShape(20.dp))
              .clickable(onClick = onClick).padding(10.dp),
          verticalAlignment = Alignment.CenterVertically
      ) {
-@@ -533,7 +541,8 @@
+@@ -533,7 +556,8 @@
                      AsyncImage(model = song.art, contentDescription = null,
                          modifier = Modifier.fillMaxSize().blur(34.dp).alpha(.62f))
                  }
@@ -62,7 +110,7 @@
                  Column(
                      Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp),
                      horizontalAlignment = Alignment.CenterHorizontally,
-@@ -541,7 +550,7 @@
+@@ -541,7 +565,7 @@
                  ) {
                      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                          Text("NOW PLAYING", letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = .82f))
@@ -71,7 +119,7 @@
                              Icon(Icons.Default.Close, contentDescription = "Close player", tint = Color.White)
                          }
                      }
-@@ -564,13 +573,13 @@
+@@ -564,13 +588,13 @@
                          }
                      }
                      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -79,8 +127,7 @@
 +                        IconButton(onClick = { controller?.seekToPreviousMediaItem() }, modifier = Modifier.size(66.dp).clip(CircleShape).background(Color.White.copy(.14f)).border(1.dp, Color.White.copy(.24f), CircleShape)) {
                              Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", tint = Color.White, modifier = Modifier.size(42.dp))
                          }
--                        IconButton(onClick = { if (controller?.isPlaying == true) controller.pause() else controller?.play() }, modifier = Modifier.size(88.dp).background(Brush.linearGradient(listOf(Accent, Lilac)), CircleShape)) {
-+                        IconButton(onClick = { if (controller?.isPlaying == true) controller.pause() else controller?.play() }, modifier = Modifier.size(88.dp).shadow(18.dp, CircleShape, ambientColor = Lilac.copy(.22f), spotColor = Accent.copy(.18f)).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White.copy(.32f), Accent, Lilac)), CircleShape).border(1.dp, Color.White.copy(.38f), CircleShape)) {
+                         IconButton(onClick = { if (controller?.isPlaying == true) controller.pause() else controller?.play() }, modifier = Modifier.size(88.dp).background(Brush.linearGradient(listOf(Accent, Lilac)), CircleShape)) {
                              Icon(if (controller?.isPlaying == true) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = if (controller?.isPlaying == true) "Pause" else "Play", tint = Ink, modifier = Modifier.size(50.dp))
                          }
 -                        IconButton(onClick = { controller?.seekToNextMediaItem() }, modifier = Modifier.size(66.dp).background(Color.White.copy(.14f), CircleShape)) {
@@ -88,7 +135,7 @@
                              Icon(Icons.Default.SkipNext, contentDescription = "Next", tint = Color.White, modifier = Modifier.size(42.dp))
                          }
                      }
-@@ -587,8 +596,10 @@
+@@ -587,8 +611,10 @@
      onDismiss: () -> Unit
  ) {
      androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
@@ -101,7 +148,7 @@
              .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
              Row(verticalAlignment = Alignment.CenterVertically) {
                  Text("Settings", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-@@ -673,8 +684,10 @@
+@@ -673,8 +699,10 @@
          } catch (_: Exception) { }
      }
      androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
@@ -114,22 +161,8 @@
              .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
              Row(verticalAlignment = Alignment.CenterVertically) {
                  Text("Equalizer", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-@@ -777,8 +777,12 @@
+@@ -788,15 +816,19 @@
  
- @Composable
- private fun AlbumThumb(art: Uri?, modifier: Modifier = Modifier, large: Boolean = false) {
--    Box(modifier.clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
--        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A)))),
-+    Box(modifier
-+        .shadow(if (large) 20.dp else 8.dp, RoundedCornerShape(if (large) 30.dp else 14.dp),
-+            ambientColor = Lilac.copy(alpha = if (large) .20f else .10f), spotColor = Accent.copy(alpha = .14f))
-+        .clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
-+        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A))))
-+        .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(.48f), Lilac.copy(.24f), Color.White.copy(.12f))), RoundedCornerShape(if (large) 30.dp else 14.dp)),
-         contentAlignment = Alignment.Center
-     ) {
-         if (art != null) AsyncImage(model = art, contentDescription = "Album artwork", modifier = Modifier.fillMaxSize())
-@@ -788,12 +801,16 @@
  @Composable
  private fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
 -    IconButton(onClick = onClick, modifier = Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(.10f))) {
