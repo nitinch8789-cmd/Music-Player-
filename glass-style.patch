@@ -11,7 +11,7 @@
                      )
                  )
                  Spacer(Modifier.height(15.dp))
-@@ -302,11 +302,14 @@
+@@ -302,10 +302,13 @@
  @Composable
  private fun BottomNavigationBar(activeTab: String, onSelect: (String) -> Unit) {
 -    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(RoundedCornerShape(24.dp)).background(Color.White.copy(.08f)).padding(5.dp)) {
@@ -113,7 +113,7 @@
              .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
              Row(verticalAlignment = Alignment.CenterVertically) {
                  Text("Equalizer", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-@@ -788,15 +801,19 @@
+@@ -788,13 +801,17 @@
  @Composable
  private fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
 -    IconButton(onClick = onClick, modifier = Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(.10f))) {
