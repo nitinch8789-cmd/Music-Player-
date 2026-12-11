@@ -33,6 +33,26 @@ jobs:
           git apply --check --directory=extracted glass-style.patch
           git apply --verbose --directory=extracted glass-style.patch
           git diff --no-index -- extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt <(unzip -p Sangeet_1_17_1_Widget_Crash_Fix_Project.zip sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt) || true
+
+      - name: Remove custom background photo feature
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt")
+          s = p.read_text()
+          s = s.replace('    var backgroundUri by remember { mutableStateOf(prefs.getString("background_uri", null)) }\\n    var nightMode by remember { mutableStateOf(prefs.getBoolean("night_mode", true)) }\\n    val backgroundPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->\\n        if (uri != null) {\\n            try { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }\\n            backgroundUri = uri.toString()\\n            prefs.edit().putString("background_uri", backgroundUri).apply()\\n        }\\n    }', '    var nightMode by remember { mutableStateOf(prefs.getBoolean("night_mode", true)) }\\n    LaunchedEffect(Unit) { prefs.edit().remove("background_uri").apply() }')
+          s = s.replace('        if (backgroundUri != null) {\\n            AsyncImage(model = Uri.parse(backgroundUri), contentDescription = null,\\n                modifier = Modifier.fillMaxSize().alpha(.22f))\\n        }\\n', '')
+          s = s.replace('            SettingsDialog(backgroundUri = backgroundUri, nightMode = nightMode,\\n                onToggleNightMode = { nightMode = it; prefs.edit().putBoolean("night_mode", it).apply() },\\n                onChooseBackground = { backgroundPicker.launch(arrayOf("image/*")) },\\n                onResetBackground = { backgroundUri = null; prefs.edit().remove("background_uri").apply() },\\n                onDismiss = { showSettings = false })', '            SettingsDialog(nightMode = nightMode,\\n                onToggleNightMode = { nightMode = it; prefs.edit().putBoolean("night_mode", it).apply() },\\n                onDismiss = { showSettings = false })')
+          s = s.replace('private fun SettingsDialog(\\n    backgroundUri: String?, nightMode: Boolean, onToggleNightMode: (Boolean) -> Unit,\\n    onChooseBackground: () -> Unit, onResetBackground: () -> Unit,\\n    onDismiss: () -> Unit\\n)', 'private fun SettingsDialog(\\n    nightMode: Boolean, onToggleNightMode: (Boolean) -> Unit,\\n    onDismiss: () -> Unit\\n)')
+          start = '            Divider(color = Color.White.copy(.12f))\\n            Text("APP BACKGROUND", color = Accent, style = MaterialTheme.typography.labelMedium)'
+          end = '            Divider(color = Color.White.copy(.12f))\\n            Text("Sangeet  •  Version 1.11"'
+          if start in s and end in s:
+              i, j = s.index(start), s.index(end, s.index(start))
+              s = s[:i] + s[j:]
+          if 'backgroundUri' in s or 'backgroundPicker' in s or 'APP BACKGROUND' in s:
+              raise SystemExit("Background photo removal incomplete")
+          p.write_text(s)
+          PY
       - name: Build Glass debug APK
         run: |
           cd extracted/sangeet_work
