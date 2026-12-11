@@ -257,27 +257,28 @@ jobs:
           p.write_text(s)
           print('Mini player is now a floating glass popup overlay at the bottom of the screen.')
           PY
-      - name: Apply custom Sangeet launcher icon only
+      - name: Replace actual Android launcher icon resources
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import base64, re
+          import base64, io
+          from PIL import Image
           encoded = Path('sangeet_launcher_icon.jpg.b64').read_text().strip()
-          icon = base64.b64decode(encoded, validate=True)
+          raw = base64.b64decode(encoded, validate=True)
+          image = Image.open(io.BytesIO(raw)).convert('RGBA')
           res = Path('extracted/sangeet_work/app/src/main/res')
-          target = res / 'drawable-nodpi'
-          target.mkdir(parents=True, exist_ok=True)
-          (target / 'sangeet_launcher_icon.jpg').write_bytes(icon)
+          targets = list(res.rglob('ic_launcher.png')) + list(res.rglob('ic_launcher_round.png'))
+          if not targets:
+              raise SystemExit('No existing Android launcher icon PNG resources found')
+          for target in targets:
+              size = Image.open(target).size
+              image.resize(size, Image.Resampling.LANCZOS).save(target, format='PNG', optimize=True)
+              print(f'Replaced {target} at {size}')
           manifest = Path('extracted/sangeet_work/app/src/main/AndroidManifest.xml')
-          if not manifest.exists():
-              raise SystemExit('App manifest not found')
           xml = manifest.read_text()
-          xml, n1 = re.subn(r'android:icon="@[^"]+"', 'android:icon="@drawable/sangeet_launcher_icon"', xml, count=1)
-          if n1 != 1:
-              raise SystemExit('Launcher icon attribute not found in manifest')
-          xml = re.sub(r'android:roundIcon="@[^"]+"', 'android:roundIcon="@drawable/sangeet_launcher_icon"', xml, count=1)
-          manifest.write_text(xml)
-          print('Replaced only the app launcher icon; in-app artwork and UI remain unchanged.')
+          if 'android:icon=' not in xml:
+              raise SystemExit('Manifest has no android:icon attribute')
+          print('Existing manifest launcher icon resource names preserved; their image contents were replaced.')
           PY
       - name: Build Glass debug APK
         run: |
