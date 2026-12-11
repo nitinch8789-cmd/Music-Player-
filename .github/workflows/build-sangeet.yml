@@ -257,6 +257,28 @@ jobs:
           p.write_text(s)
           print('Mini player is now a floating glass popup overlay at the bottom of the screen.')
           PY
+      - name: Apply custom Sangeet launcher icon only
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, re
+          encoded = Path('sangeet_launcher_icon.jpg.b64').read_text().strip()
+          icon = base64.b64decode(encoded, validate=True)
+          res = Path('extracted/sangeet_work/app/src/main/res')
+          target = res / 'drawable-nodpi'
+          target.mkdir(parents=True, exist_ok=True)
+          (target / 'sangeet_launcher_icon.jpg').write_bytes(icon)
+          manifest = Path('extracted/sangeet_work/app/src/main/AndroidManifest.xml')
+          if not manifest.exists():
+              raise SystemExit('App manifest not found')
+          xml = manifest.read_text()
+          xml, n1 = re.subn(r'android:icon="@[^"]+"', 'android:icon="@drawable/sangeet_launcher_icon"', xml, count=1)
+          if n1 != 1:
+              raise SystemExit('Launcher icon attribute not found in manifest')
+          xml = re.sub(r'android:roundIcon="@[^"]+"', 'android:roundIcon="@drawable/sangeet_launcher_icon"', xml, count=1)
+          manifest.write_text(xml)
+          print('Replaced only the app launcher icon; in-app artwork and UI remain unchanged.')
+          PY
       - name: Build Glass debug APK
         run: |
           cd extracted/sangeet_work
