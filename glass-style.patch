@@ -1,5 +1,37 @@
 --- a/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt
 +++ b/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt
+@@ -58,6 +58,7 @@
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.style.TextAlign
+ import androidx.compose.ui.text.style.TextOverflow
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.sp
+@@ -180,7 +181,10 @@
+         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 18.dp)) {
+             Spacer(Modifier.height(12.dp))
+             Row(verticalAlignment = Alignment.CenterVertically) {
+-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Accent, Lilac))), contentAlignment = Alignment.Center) {
++                Box(Modifier.size(44.dp).shadow(12.dp, RoundedCornerShape(15.dp), ambientColor = Lilac.copy(.22f), spotColor = Accent.copy(.18f))
++                    .clip(RoundedCornerShape(15.dp))
++                    .background(Brush.linearGradient(listOf(Color.White.copy(.30f), Accent, Lilac)))
++                    .border(1.dp, Color.White.copy(.42f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
+                     if (currentSong?.art != null) {
+                         AsyncImage(model = currentSong.art, contentDescription = "Now playing artwork", modifier = Modifier.fillMaxSize())
+                     } else {
+@@ -180,7 +181,10 @@
+         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 18.dp)) {
+             Spacer(Modifier.height(12.dp))
+             Row(verticalAlignment = Alignment.CenterVertically) {
+-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Accent, Lilac))), contentAlignment = Alignment.Center) {
++                Box(Modifier.size(44.dp).shadow(12.dp, RoundedCornerShape(15.dp), ambientColor = Lilac.copy(.22f), spotColor = Accent.copy(.18f))
++                    .clip(RoundedCornerShape(15.dp))
++                    .background(Brush.linearGradient(listOf(Color.White.copy(.30f), Accent, Lilac)))
++                    .border(1.dp, Color.White.copy(.42f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
+                     if (currentSong?.art != null) {
+                         AsyncImage(model = currentSong.art, contentDescription = "Now playing artwork", modifier = Modifier.fillMaxSize())
+                     } else {
 @@ -210,8 +210,8 @@
                      trailingIcon = { IconButton(onClick = { search = ""; showSearch = false }) { Icon(Icons.Default.Close, null) } },
                      singleLine = true, shape = RoundedCornerShape(18.dp),
@@ -114,6 +146,36 @@
              .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
              Row(verticalAlignment = Alignment.CenterVertically) {
                  Text("Equalizer", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+@@ -777,8 +780,12 @@
+ 
+ @Composable
+ private fun AlbumThumb(art: Uri?, modifier: Modifier = Modifier, large: Boolean = false) {
+-    Box(modifier.clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
+-        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A)))),
++    Box(modifier
++        .shadow(if (large) 20.dp else 8.dp, RoundedCornerShape(if (large) 30.dp else 14.dp),
++            ambientColor = Lilac.copy(alpha = if (large) .20f else .10f), spotColor = Accent.copy(alpha = .14f))
++        .clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
++        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A))))
++        .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(.48f), Lilac.copy(.24f), Color.White.copy(.12f))), RoundedCornerShape(if (large) 30.dp else 14.dp)),
+         contentAlignment = Alignment.Center
+     ) {
+         if (art != null) AsyncImage(model = art, contentDescription = "Album artwork", modifier = Modifier.fillMaxSize())
+@@ -777,8 +780,12 @@
+ 
+ @Composable
+ private fun AlbumThumb(art: Uri?, modifier: Modifier = Modifier, large: Boolean = false) {
+-    Box(modifier.clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
+-        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A)))),
++    Box(modifier
++        .shadow(if (large) 20.dp else 8.dp, RoundedCornerShape(if (large) 30.dp else 14.dp),
++            ambientColor = Lilac.copy(alpha = if (large) .20f else .10f), spotColor = Accent.copy(alpha = .14f))
++        .clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
++        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A))))
++        .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(.48f), Lilac.copy(.24f), Color.White.copy(.12f))), RoundedCornerShape(if (large) 30.dp else 14.dp)),
+         contentAlignment = Alignment.Center
+     ) {
+         if (art != null) AsyncImage(model = art, contentDescription = "Album artwork", modifier = Modifier.fillMaxSize())
 @@ -788,13 +801,17 @@
  @Composable
  private fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
@@ -136,41 +198,33 @@
  }
 --- a/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt
 +++ b/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt
-@@ -58,6 +58,7 @@
- import androidx.compose.ui.graphics.Color
- import androidx.compose.ui.platform.LocalContext
- import androidx.compose.ui.text.font.FontWeight
-+import androidx.compose.ui.text.style.TextAlign
- import androidx.compose.ui.text.style.TextOverflow
- import androidx.compose.ui.unit.dp
- import androidx.compose.ui.unit.sp
-@@ -180,7 +181,10 @@
-         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 18.dp)) {
-             Spacer(Modifier.height(12.dp))
-             Row(verticalAlignment = Alignment.CenterVertically) {
--                Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Accent, Lilac))), contentAlignment = Alignment.Center) {
-+                Box(Modifier.size(44.dp).shadow(12.dp, RoundedCornerShape(15.dp), ambientColor = Lilac.copy(.22f), spotColor = Accent.copy(.18f))
-+                    .clip(RoundedCornerShape(15.dp))
-+                    .background(Brush.linearGradient(listOf(Color.White.copy(.30f), Accent, Lilac)))
-+                    .border(1.dp, Color.White.copy(.42f), RoundedCornerShape(15.dp)), contentAlignment = Alignment.Center) {
-                     if (currentSong?.art != null) {
-                         AsyncImage(model = currentSong.art, contentDescription = "Now playing artwork", modifier = Modifier.fillMaxSize())
-                     } else {
-@@ -777,8 +780,12 @@
+@@ -801,12 +808,20 @@
  
  @Composable
- private fun AlbumThumb(art: Uri?, modifier: Modifier = Modifier, large: Boolean = false) {
--    Box(modifier.clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
--        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A)))),
-+    Box(modifier
-+        .shadow(if (large) 20.dp else 8.dp, RoundedCornerShape(if (large) 30.dp else 14.dp),
-+            ambientColor = Lilac.copy(alpha = if (large) .20f else .10f), spotColor = Accent.copy(alpha = .14f))
-+        .clip(RoundedCornerShape(if (large) 30.dp else 14.dp))
-+        .background(Brush.linearGradient(listOf(Color(0xFF1F7868), Color(0xFFB9F36A))))
-+        .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(.48f), Lilac.copy(.24f), Color.White.copy(.12f))), RoundedCornerShape(if (large) 30.dp else 14.dp)),
-         contentAlignment = Alignment.Center
-     ) {
-         if (art != null) AsyncImage(model = art, contentDescription = "Album artwork", modifier = Modifier.fillMaxSize())
+ private fun EmptyState(title: String, message: String, action: () -> Unit) {
+-    Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+-        Icon(Icons.Default.LibraryMusic, null, tint = Lilac, modifier = Modifier.size(56.dp))
+-        Spacer(Modifier.height(12.dp))
+-        Text(title, fontWeight = FontWeight.Bold)
+-        Text(message, color = LocalContentColor.current.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall)
+-        Spacer(Modifier.height(12.dp))
++    Column(Modifier.fillMaxWidth().padding(vertical = 38.dp).clip(RoundedCornerShape(28.dp))
++        .background(Brush.linearGradient(listOf(Color.White.copy(.14f), Color.White.copy(.045f))))
++        .border(1.dp, Color.White.copy(.18f), RoundedCornerShape(28.dp)).padding(horizontal = 20.dp, vertical = 28.dp),
++        horizontalAlignment = Alignment.CenterHorizontally) {
++        Box(Modifier.size(82.dp).shadow(12.dp, CircleShape).clip(CircleShape)
++            .background(Brush.linearGradient(listOf(Accent.copy(.28f), Lilac.copy(.20f))))
++            .border(1.dp, Color.White.copy(.28f), CircleShape), contentAlignment = Alignment.Center) {
++            Icon(Icons.Default.LibraryMusic, null, tint = Lilac, modifier = Modifier.size(42.dp))
++        }
++        Spacer(Modifier.height(16.dp))
++        Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
++        Spacer(Modifier.height(5.dp))
++        Text(message, color = LocalContentColor.current.copy(alpha = .72f), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
++        Spacer(Modifier.height(14.dp))
+         Button(onClick = action) { Text("Try again") }
+     }
+ }
 @@ -801,12 +808,20 @@
  
  @Composable
