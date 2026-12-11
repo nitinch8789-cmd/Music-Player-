@@ -69,51 +69,31 @@ jobs:
           from pathlib import Path
           p = Path("extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt")
           s = p.read_text()
-
-          s = s.replace(
-              'var nightMode by remember { mutableStateOf(prefs.getBoolean("night_mode", true)) }',
-              'val nightMode = true\n    prefs.edit().putBoolean("night_mode", true).apply()'
-          )
-
-          old_call = '''SettingsDialog(nightMode = nightMode,
-                  onToggleNightMode = { nightMode = it; prefs.edit().putBoolean("night_mode", it).apply() },
-                  onDismiss = { showSettings = false })'''
-          if old_call not in s:
-              raise SystemExit("SettingsDialog call pattern not found")
-          s = s.replace(old_call, 'SettingsDialog(onDismiss = { showSettings = false })')
-
-          old_sig = '''private fun SettingsDialog(
-              nightMode: Boolean, onToggleNightMode: (Boolean) -> Unit,
-              onDismiss: () -> Unit
-          ) {'''
-          if old_sig not in s:
-              raise SystemExit("SettingsDialog signature pattern not found")
-          s = s.replace(old_sig, 'private fun SettingsDialog(onDismiss: () -> Unit) {')
-
-          settings = s.index("private fun SettingsDialog(")
-          a = s.index('            Row(verticalAlignment = Alignment.CenterVertically) {', settings)
+          s = s.replace('var nightMode by remember { mutableStateOf(prefs.getBoolean("night_mode", true)) }', 'val nightMode = true')
+          a = s.index('            SettingsDialog(nightMode = nightMode')
+          b = s.index('onDismiss = { showSettings = false })', a)
+          b = s.index('\n', b) + 1
+          s = s[:a] + '            SettingsDialog(onDismiss = { showSettings = false })\n' + s[b:]
+          a = s.index('private fun SettingsDialog(')
+          b = s.index(') {', a) + 3
+          s = s[:a] + 'private fun SettingsDialog(onDismiss: () -> Unit) {' + s[b:]
+          a = s.index('            Row(verticalAlignment = Alignment.CenterVertically) {', s.index('private fun SettingsDialog('))
           b = s.index('            Divider(color = Color.White.copy(.12f))', a)
           s = s[:a] + s[b:]
-
-          a = s.index("    CompositionLocalProvider(LocalContentColor provides (if (nightMode)")
-          b = s.index("        Column(Modifier.fillMaxSize()", a)
-          s = s[:a] + '''    CompositionLocalProvider(LocalContentColor provides Color.White) {
-    Box(Modifier.fillMaxSize()) {
-        AsyncImage(
-            model = R.drawable.sangeet_background,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = androidx.compose.ui.layout.ContentScale.Crop
-        )
-        Box(Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0x55000000), Color(0x99061717), Color(0x88000000)))
-        ))
-''' + s[b:]
-
-          if "nightMode by remember" in s or "onToggleNightMode" in s:
-              raise SystemExit("Day/night mode toggle references remain")
+          a = s.index('    CompositionLocalProvider(LocalContentColor provides (if (nightMode)')
+          b = s.index('        Column(Modifier.fillMaxSize()', a)
+          bg = [
+              '    CompositionLocalProvider(LocalContentColor provides Color.White) {',
+              '    Box(Modifier.fillMaxSize()) {',
+              '        AsyncImage(model = R.drawable.sangeet_background, contentDescription = null,',
+              '            modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)',
+              '        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55000000), Color(0x99061717), Color(0x88000000)))))'
+          ]
+          s = s[:a] + '\n'.join(bg) + '\n' + s[b:]
+          if 'onToggleNightMode' in s or 'nightMode by remember' in s:
+              raise SystemExit('Day/night toggle remains')
           p.write_text(s)
-          print("Fixed dark mode and requested image background applied.")
+          print('Dark-only mode and supplied wallpaper applied')
           PY
       - name: Build Glass debug APK
         run: |
