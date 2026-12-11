@@ -38,7 +38,7 @@ jobs:
         run: |
           set -eux
           mkdir -p extracted/sangeet_work/app/src/main/res/drawable-nodpi
-          base64 -d sangeet-background.webp.b64 > extracted/sangeet_work/app/src/main/res/drawable-nodpi/sangeet_background.webp
+          base64 -d sangeet-background.webp.b64 > extracted/sangeet_work/app/src/main/res/drawable-nodpi/sangeet_background.jpg
           python3 - <<'PY'
           from pathlib import Path
           import re
