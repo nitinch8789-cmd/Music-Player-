@@ -5,3 +5,5 @@ Patch corrected and validated with GNU patch --dry-run.
 Unified diff regenerated directly from original and Glass source files; hunk counts are exact.
 
 Diagnostics enabled for the next build.
+
+Use git apply preflight in build.
