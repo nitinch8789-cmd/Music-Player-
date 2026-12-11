@@ -1,0 +1,135 @@
+--- a/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt
++++ b/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt
+@@ -210,8 +210,8 @@
+                     trailingIcon = { IconButton(onClick = { search = ""; showSearch = false }) { Icon(Icons.Default.Close, null) } },
+                     singleLine = true, shape = RoundedCornerShape(18.dp),
+                     colors = OutlinedTextFieldDefaults.colors(
+-                        unfocusedBorderColor = Color.White.copy(.12f), focusedBorderColor = Accent,
+-                        unfocusedContainerColor = Panel, focusedContainerColor = Panel
++                        unfocusedBorderColor = Color.White.copy(.22f), focusedBorderColor = Accent.copy(.85f),
++                        unfocusedContainerColor = Color.White.copy(.075f), focusedContainerColor = Color.White.copy(.11f)
+                     )
+                 )
+                 Spacer(Modifier.height(15.dp))
+@@ -302,11 +302,14 @@
+ @Composable
+ private fun BottomNavigationBar(activeTab: String, onSelect: (String) -> Unit) {
+-    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(RoundedCornerShape(24.dp)).background(Color.White.copy(.08f)).padding(5.dp)) {
++    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).shadow(12.dp, RoundedCornerShape(24.dp))
++        .clip(RoundedCornerShape(24.dp))
++        .background(Brush.linearGradient(listOf(Color.White.copy(.16f), Color.White.copy(.055f))))
++        .border(1.dp, Color.White.copy(.22f), RoundedCornerShape(24.dp)).padding(5.dp)) {
+         listOf("Library" to Icons.Default.LibraryMusic, "Now Playing" to Icons.Default.PlayCircle).forEach { (label, icon) ->
+             val selected = activeTab == label
+             Row(Modifier.weight(1f).clip(RoundedCornerShape(19.dp))
+-                .background(if (selected) Color(0xFF23594F) else Color.Transparent)
++                .background(if (selected) Brush.linearGradient(listOf(Color.White.copy(.22f), Color(0xAA23594F))) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+                 .clickable { onSelect(label) }.padding(vertical = 13.dp),
+                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                 Icon(icon, null, tint = if (selected) Accent else Color(0xFFAAC8C0), modifier = Modifier.size(19.dp))
+@@ -324,7 +327,9 @@
+         transition.animateFloat(initialValue = .25f + i * .08f, targetValue = .85f - i * .08f,
+             animationSpec = infiniteRepeatable(tween(420 + i * 90), repeatMode = RepeatMode.Reverse), label = "eq-$i")
+     }
+-    Row(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(.10f)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
++    Row(Modifier.size(48.dp).shadow(8.dp, CircleShape).clip(CircleShape)
++        .background(Brush.linearGradient(listOf(Color.White.copy(.19f), Color.White.copy(.055f))))
++        .border(1.dp, Color.White.copy(.24f), CircleShape).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
+         horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+         val colors = listOf(Color(0xFFFF5D8F), Color(0xFFFFB84D), Color(0xFFB9F36A), Color(0xFF4DD9C8), Color(0xFF7A9CFF))
+         heights.forEachIndexed { index, value ->
+@@ -386,8 +391,11 @@
+ @Composable
+ private fun SongRow(song: Song, isPlaying: Boolean, onClick: () -> Unit) {
+     Row(
+-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+-            .background(Brush.linearGradient(listOf(Color(0xCC173A35), Color(0xAA142A2B))))
++        Modifier.fillMaxWidth()
++            .shadow(10.dp, RoundedCornerShape(20.dp), ambientColor = Lilac.copy(alpha = .10f), spotColor = Accent.copy(alpha = .08f))
++            .clip(RoundedCornerShape(20.dp))
++            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .13f), Color(0x991B4943), Color.White.copy(alpha = .045f))))
++            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .28f), Lilac.copy(alpha = .16f), Color.White.copy(alpha = .07f))), RoundedCornerShape(20.dp))
+             .clickable(onClick = onClick).padding(10.dp),
+         verticalAlignment = Alignment.CenterVertically
+     ) {
+@@ -533,7 +541,8 @@
+                     AsyncImage(model = song.art, contentDescription = null,
+                         modifier = Modifier.fillMaxSize().blur(34.dp).alpha(.62f))
+                 }
+-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xB817443D), Color(0xF5071B1A)))))
++                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xA817443D), Color(0xE8071B1A)))))
++                Box(Modifier.fillMaxSize().border(1.dp, Color.White.copy(.20f), RoundedCornerShape(32.dp)))
+                 Column(
+                     Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 18.dp),
+                     horizontalAlignment = Alignment.CenterHorizontally,
+@@ -541,7 +550,7 @@
+                 ) {
+                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                         Text("NOW PLAYING", letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = .82f))
+-                        IconButton(onClick = dismiss, modifier = Modifier.size(44.dp).background(Color.White.copy(.13f), CircleShape)) {
++                        IconButton(onClick = dismiss, modifier = Modifier.size(44.dp).clip(CircleShape).background(Color.White.copy(.13f)).border(1.dp, Color.White.copy(.22f), CircleShape)) {
+                             Icon(Icons.Default.Close, contentDescription = "Close player", tint = Color.White)
+                         }
+                     }
+@@ -564,13 +573,13 @@
+                         }
+                     }
+                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+-                        IconButton(onClick = { controller?.seekToPreviousMediaItem() }, modifier = Modifier.size(66.dp).background(Color.White.copy(.14f), CircleShape)) {
++                        IconButton(onClick = { controller?.seekToPreviousMediaItem() }, modifier = Modifier.size(66.dp).clip(CircleShape).background(Color.White.copy(.14f)).border(1.dp, Color.White.copy(.24f), CircleShape)) {
+                             Icon(Icons.Default.SkipPrevious, contentDescription = "Previous", tint = Color.White, modifier = Modifier.size(42.dp))
+                         }
+                         IconButton(onClick = { if (controller?.isPlaying == true) controller.pause() else controller?.play() }, modifier = Modifier.size(88.dp).background(Brush.linearGradient(listOf(Accent, Lilac)), CircleShape)) {
+                             Icon(if (controller?.isPlaying == true) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = if (controller?.isPlaying == true) "Pause" else "Play", tint = Ink, modifier = Modifier.size(50.dp))
+                         }
+-                        IconButton(onClick = { controller?.seekToNextMediaItem() }, modifier = Modifier.size(66.dp).background(Color.White.copy(.14f), CircleShape)) {
++                        IconButton(onClick = { controller?.seekToNextMediaItem() }, modifier = Modifier.size(66.dp).clip(CircleShape).background(Color.White.copy(.14f)).border(1.dp, Color.White.copy(.24f), CircleShape)) {
+                             Icon(Icons.Default.SkipNext, contentDescription = "Next", tint = Color.White, modifier = Modifier.size(42.dp))
+                         }
+                     }
+@@ -587,8 +596,10 @@
+     onDismiss: () -> Unit
+ ) {
+     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+-            .background(Brush.verticalGradient(listOf(Color(0xFF17443D), Color(0xFF0A211F))))
++        Column(Modifier.fillMaxWidth().shadow(18.dp, RoundedCornerShape(28.dp))
++            .clip(RoundedCornerShape(28.dp))
++            .background(Brush.linearGradient(listOf(Color(0xEFFFFFFF).copy(alpha = .13f), Color(0xE51B4943), Color(0xF20A211F))))
++            .border(1.dp, Color.White.copy(.25f), RoundedCornerShape(28.dp))
+             .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+             Row(verticalAlignment = Alignment.CenterVertically) {
+                 Text("Settings", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+@@ -673,8 +684,10 @@
+         } catch (_: Exception) { }
+     }
+     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+-            .background(Brush.verticalGradient(listOf(Color(0xFF17443D), Color(0xFF0A211F))))
++        Column(Modifier.fillMaxWidth().shadow(18.dp, RoundedCornerShape(28.dp))
++            .clip(RoundedCornerShape(28.dp))
++            .background(Brush.linearGradient(listOf(Color(0xEFFFFFFF).copy(alpha = .13f), Color(0xE51B4943), Color(0xF20A211F))))
++            .border(1.dp, Color.White.copy(.25f), RoundedCornerShape(28.dp))
+             .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+             Row(verticalAlignment = Alignment.CenterVertically) {
+                 Text("Equalizer", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+@@ -788,15 +801,19 @@
+ @Composable
+ private fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
+-    IconButton(onClick = onClick, modifier = Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(.10f))) {
++    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)
++        .shadow(8.dp, CircleShape, ambientColor = Lilac.copy(.14f))
++        .clip(CircleShape)
++        .background(Brush.linearGradient(listOf(Color.White.copy(.19f), Color.White.copy(.055f))))
++        .border(1.dp, Color.White.copy(.24f), CircleShape)) {
+         Icon(icon, description, tint = Color.White)
+     }
+ }
+ 
+ @Composable
+ private fun GlassPill(content: @Composable RowScope.() -> Unit) {
+-    Row(Modifier.clip(RoundedCornerShape(50.dp)).background(Color.White.copy(.10f))
+-        .padding(4.dp), verticalAlignment = Alignment.CenterVertically, content = content)
++    Row(Modifier.clip(RoundedCornerShape(50.dp)).background(Brush.linearGradient(listOf(Color.White.copy(.18f), Color.White.copy(.055f))))
++        .border(1.dp, Color.White.copy(.22f), RoundedCornerShape(50.dp)).padding(4.dp), verticalAlignment = Alignment.CenterVertically, content = content)
+ }
