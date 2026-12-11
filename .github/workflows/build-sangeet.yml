@@ -80,6 +80,37 @@ jobs:
           p.write_text(s)
           print('Applied requested wallpaper and locked app to dark mode; retained EqualizerDialog and all player functions.')
           PY
+      - name: Refine Sangeet header
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt')
+          lines = p.read_text().splitlines()
+          out = []
+          removed_settings = 0
+          removed_subtitle = 0
+          enlarged_title = 0
+          for line in lines:
+              if 'GlassIcon(Icons.Default.Settings' in line or 'GlassIcon(Icons.Outlined.Settings' in line:
+                  removed_settings += 1
+                  continue
+              if 'Meri Pasand Ke Gaane' in line:
+                  removed_subtitle += 1
+                  continue
+              if 'Text("Sangeet"' in line and 'fontSize = 38.sp' not in line:
+                  line = line.replace('Text("Sangeet"', 'Text("Sangeet", fontSize = 38.sp', 1)
+                  enlarged_title += 1
+              out.append(line)
+          if removed_settings != 1:
+              raise SystemExit(f'Expected one top settings icon, removed {removed_settings}')
+          if removed_subtitle != 1:
+              raise SystemExit(f'Expected one subtitle, removed {removed_subtitle}')
+          if enlarged_title != 1:
+              raise SystemExit(f'Expected one Sangeet title, enlarged {enlarged_title}')
+          p.write_text('\n'.join(out) + '\n')
+          print('Header updated: Settings icon removed, subtitle removed, Sangeet title set to 38sp.')
+          PY
       - name: Build Glass debug APK
         run: |
           cd extracted/sangeet_work
