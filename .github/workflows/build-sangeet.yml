@@ -1,4 +1,4 @@
-name: Build Sangeet APK
+name: Build Sangeet Glass APK
 on:
   push:
     branches: [ main ]
@@ -15,22 +15,24 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
       - name: Install Android SDK
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           yes | sdkmanager --licenses
-      - name: Extract Android project
+      - name: Extract original project and apply Glass-only style patch
         run: |
           unzip -q Sangeet_1_17_1_Widget_Crash_Fix_Project.zip -d extracted
-          find extracted -name settings.gradle -o -name settings.gradle.kts
-      - name: Build debug APK
+          patch --batch -p1 -d extracted < glass-style.patch
+      - name: Build Glass debug APK
         run: |
-          PROJECT_DIR="$(dirname "$(find extracted -name settings.gradle -o -name settings.gradle.kts | head -n 1)")"
-          test -n "$PROJECT_DIR"
-          cd "$PROJECT_DIR"
+          cd extracted/sangeet_work
           gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Sangeet-debug-apk
-          path: extracted/**/build/outputs/apk/debug/*.apk
+          name: Sangeet-Glass-APK
+          path: extracted/sangeet_work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
