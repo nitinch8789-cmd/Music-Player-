@@ -60,17 +60,60 @@ jobs:
           p.write_text(s)
           print("Custom background photo removed.")
           PY
-      - name: Remove album photo from dark player background
+      - name: Apply fixed dark mode and requested wallpaper
         run: |
+          set -eux
+          mkdir -p extracted/sangeet_work/app/src/main/res/drawable-nodpi
+          base64 -d sangeet-background.webp.b64 > extracted/sangeet_work/app/src/main/res/drawable-nodpi/sangeet_background.webp
           python3 - <<'PY'
           from pathlib import Path
           p = Path("extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt")
           s = p.read_text()
-          start = s.index("                // The currently playing track's artwork fills the popup")
-          end = s.index("                Box(Modifier.fillMaxSize().background(Brush.verticalGradient", start)
-          s = s[:start] + s[end:]
+
+          s = s.replace(
+              'var nightMode by remember { mutableStateOf(prefs.getBoolean("night_mode", true)) }',
+              'val nightMode = true\n    prefs.edit().putBoolean("night_mode", true).apply()'
+          )
+
+          old_call = '''SettingsDialog(nightMode = nightMode,
+                  onToggleNightMode = { nightMode = it; prefs.edit().putBoolean("night_mode", it).apply() },
+                  onDismiss = { showSettings = false })'''
+          if old_call not in s:
+              raise SystemExit("SettingsDialog call pattern not found")
+          s = s.replace(old_call, 'SettingsDialog(onDismiss = { showSettings = false })')
+
+          old_sig = '''private fun SettingsDialog(
+              nightMode: Boolean, onToggleNightMode: (Boolean) -> Unit,
+              onDismiss: () -> Unit
+          ) {'''
+          if old_sig not in s:
+              raise SystemExit("SettingsDialog signature pattern not found")
+          s = s.replace(old_sig, 'private fun SettingsDialog(onDismiss: () -> Unit) {')
+
+          settings = s.index("private fun SettingsDialog(")
+          a = s.index('            Row(verticalAlignment = Alignment.CenterVertically) {', settings)
+          b = s.index('            Divider(color = Color.White.copy(.12f))', a)
+          s = s[:a] + s[b:]
+
+          a = s.index("    CompositionLocalProvider(LocalContentColor provides (if (nightMode)")
+          b = s.index("        Column(Modifier.fillMaxSize()", a)
+          s = s[:a] + '''    CompositionLocalProvider(LocalContentColor provides Color.White) {
+    Box(Modifier.fillMaxSize()) {
+        AsyncImage(
+            model = R.drawable.sangeet_background,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop
+        )
+        Box(Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0x55000000), Color(0x99061717), Color(0x88000000)))
+        ))
+''' + s[b:]
+
+          if "nightMode by remember" in s or "onToggleNightMode" in s:
+              raise SystemExit("Day/night mode toggle references remain")
           p.write_text(s)
-          print("Dark player background photo removed; album cover artwork remains in its normal frame.")
+          print("Fixed dark mode and requested image background applied.")
           PY
       - name: Build Glass debug APK
         run: |
