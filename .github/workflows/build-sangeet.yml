@@ -38,26 +38,27 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path("extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt")
           s = p.read_text()
-          # Remove saved picker state and the document-picker launcher.
-          s, n = re.subn(r'    var backgroundUri by remember \\{ mutableStateOf\\(prefs\\.getString\\("background_uri", null\\)\\) \\}\\n    var nightMode', '    prefs.edit().remove("background_uri").apply()\\n    var nightMode', s, count=1)
-          if n != 1: raise SystemExit("Could not remove background preference state")
-          s, n = re.subn(r'    val backgroundPicker = rememberLauncherForActivityResult\\(ActivityResultContracts\\.OpenDocument\\(\\)\\) \\{ uri ->.*?^    \\}\\n', '', s, count=1, flags=re.S|re.M)
-          if n != 1: raise SystemExit("Could not remove background picker")
-          s, n = re.subn(r'        if \\(backgroundUri != null\\) \\{\\n            AsyncImage\\(model = Uri\\.parse\\(backgroundUri\\), contentDescription = null,\\n                modifier = Modifier\\.fillMaxSize\\(\\)\\.alpha\\(\\.22f\\)\\)\\n        \\}\\n', '', s, count=1)
-          if n != 1: raise SystemExit("Could not remove background image layer")
-          s, n = re.subn(r'            SettingsDialog\\(backgroundUri = backgroundUri, nightMode = nightMode,\\n                onToggleNightMode = \\{ nightMode = it; prefs\\.edit\\(\\)\\.putBoolean\\("night_mode", it\\)\\.apply\\(\\) \\},\\n                onChooseBackground = \\{ backgroundPicker\\.launch\\(arrayOf\\("image/\\*"\\)\\) \\},\\n                onResetBackground = \\{ backgroundUri = null; prefs\\.edit\\(\\)\\.remove\\("background_uri"\\)\\.apply\\(\\) \\},\\n                onDismiss = \\{ showSettings = false \\}\\)', '            SettingsDialog(nightMode = nightMode,\\n                onToggleNightMode = { nightMode = it; prefs.edit().putBoolean("night_mode", it).apply() },\\n                onDismiss = { showSettings = false })', s, count=1)
-          if n != 1: raise SystemExit("Could not update SettingsDialog call")
-          s, n = re.subn(r'private fun SettingsDialog\\(\\n    backgroundUri: String\\?, nightMode: Boolean, onToggleNightMode: \\(Boolean\\) -> Unit,\\n    onChooseBackground: \\(\\) -> Unit, onResetBackground: \\(\\) -> Unit,\\n    onDismiss: \\(\\) -> Unit\\n\\)', 'private fun SettingsDialog(\\n    nightMode: Boolean, onToggleNightMode: (Boolean) -> Unit,\\n    onDismiss: () -> Unit\\n)', s, count=1)
-          if n != 1: raise SystemExit("Could not update SettingsDialog signature")
-          s, n = re.subn(r'            Divider\\(color = Color\\.White\\.copy\\(\\.12f\\)\\)\\n            Text\\("APP BACKGROUND".*?^            Divider\\(color = Color\\.White\\.copy\\(\\.12f\\)\\)\\n(?=            Text\\("Sangeet  •  Version)', '', s, count=1, flags=re.S|re.M)
-          if n != 1: raise SystemExit("Could not remove background controls")
-          if "backgroundUri" in s or "backgroundPicker" in s or "APP BACKGROUND" in s:
+          a = s.index("    var backgroundUri by remember")
+          b = s.index("    LaunchedEffect(controller)", a)
+          s = s[:a] + '    prefs.edit().remove("background_uri").apply()\n    var nightMode by remember { mutableStateOf(prefs.getBoolean("night_mode", true)) }\n\n' + s[b:]
+          a = s.index("        if (backgroundUri != null) {")
+          b = s.index("        Column(Modifier.fillMaxSize()", a)
+          s = s[:a] + s[b:]
+          a = s.index("            SettingsDialog(backgroundUri = backgroundUri")
+          b = s.index("        }\n        if (showEqualizer", a)
+          s = s[:a] + '            SettingsDialog(nightMode = nightMode,\n                onToggleNightMode = { nightMode = it; prefs.edit().putBoolean("night_mode", it).apply() },\n                onDismiss = { showSettings = false })\n' + s[b:]
+          a = s.index("private fun SettingsDialog(")
+          b = s.index(") {", a) + 3
+          s = s[:a] + 'private fun SettingsDialog(\n    nightMode: Boolean, onToggleNightMode: (Boolean) -> Unit,\n    onDismiss: () -> Unit\n) {' + s[b:]
+          a = s.rindex('            Divider(color = Color.White.copy(.12f))', 0, s.index('            Text("APP BACKGROUND"'))
+          b = s.index('            Text("Sangeet  •  Version', a)
+          s = s[:a] + s[b:]
+          if any(x in s for x in ("backgroundUri", "backgroundPicker", "APP BACKGROUND")):
               raise SystemExit("Background photo references remain")
           p.write_text(s)
-          print("Removed custom background photo UI and persisted selection.")
+          print("Custom background photo removed.")
           PY
       - name: Build Glass debug APK
         run: |
