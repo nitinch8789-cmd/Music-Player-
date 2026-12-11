@@ -225,6 +225,38 @@ jobs:
               (draw / name).write_text(xml)
           print('Premium glass widget resources applied.')
           PY
+      - name: Convert mini player into floating glass popup
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt')
+          s = p.read_text()
+          pattern = r'            // The old Library / Now Playing navigation bar is replaced by a persistent mini player\.\n            if \(currentSong != null\) \{\n                Spacer\(Modifier\.height\(10\.dp\)\)\n                MiniPlayer\(currentSong, controller,\n                    onExpand = \{ selectedSong = currentSong \},\n                    onNext = \{ controller\?\.seekToNextMediaItem\(\) \},\n                    onPrevious = \{ controller\?\.seekToPreviousMediaItem\(\) \}\)\n                Spacer\(Modifier\.height\(8\.dp\)\)\n            \}'
+          s, n = re.subn(pattern, '', s, count=1)
+          if n != 1:
+              raise SystemExit(f'Expected one inline mini player, removed {n}')
+          anchor = '        if (selectedSong != null) {'
+          popup = '''        // Floating now-playing popup: overlays the library instead of occupying its layout.
+          if (currentSong != null) {
+              Box(
+                  Modifier.align(Alignment.BottomCenter)
+                      .navigationBarsPadding()
+                      .padding(horizontal = 18.dp, vertical = 12.dp)
+              ) {
+                  MiniPlayer(currentSong, controller,
+                      onExpand = { selectedSong = currentSong },
+                      onNext = { controller?.seekToNextMediaItem() },
+                      onPrevious = { controller?.seekToPreviousMediaItem() })
+              }
+          }
+  '''
+          if anchor not in s:
+              raise SystemExit('Now-playing dialog insertion anchor not found')
+          s = s.replace(anchor, popup + anchor, 1)
+          p.write_text(s)
+          print('Mini player is now a floating glass popup overlay at the bottom of the screen.')
+          PY
       - name: Build Glass debug APK
         run: |
           cd extracted/sangeet_work
