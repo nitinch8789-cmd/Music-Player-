@@ -60,6 +60,18 @@ jobs:
           p.write_text(s)
           print("Custom background photo removed.")
           PY
+      - name: Remove album photo from dark player background
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt")
+          s = p.read_text()
+          start = s.index("                // The currently playing track's artwork fills the popup")
+          end = s.index("                Box(Modifier.fillMaxSize().background(Brush.verticalGradient", start)
+          s = s[:start] + s[end:]
+          p.write_text(s)
+          print("Dark player background photo removed; album cover artwork remains in its normal frame.")
+          PY
       - name: Build Glass debug APK
         run: |
           cd extracted/sangeet_work
