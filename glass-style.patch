@@ -129,7 +129,7 @@
          contentAlignment = Alignment.Center
      ) {
          if (art != null) AsyncImage(model = art, contentDescription = "Album artwork", modifier = Modifier.fillMaxSize())
-@@ -788,13 +801,17 @@
+@@ -788,12 +801,16 @@
  @Composable
  private fun GlassIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
 -    IconButton(onClick = onClick, modifier = Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(.10f))) {
