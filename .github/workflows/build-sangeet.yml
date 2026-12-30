@@ -357,6 +357,9 @@ jobs:
           if end < 0:
               raise SystemExit('Could not safely locate MiniPlayer function end')
           body = s[brace + 1:end]
+          print('--- MINI PLAYER SOURCE BEGIN ---')
+          print(s[start:end+1])
+          print('--- MINI PLAYER SOURCE END ---')
           if 'LIQUID GLASS MINI PLAYER' in body:
               print('Liquid Glass mini player already applied.')
           else:
