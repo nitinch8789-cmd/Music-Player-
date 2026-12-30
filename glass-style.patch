@@ -5,13 +5,13 @@
      CompositionLocalProvider(LocalContentColor provides (if (nightMode) Color.White else Color(0xFF142522))) {
      Box(Modifier.fillMaxSize().background(
 -        Brush.verticalGradient(if (nightMode) listOf(Color(0xFF061817), Color(0xFF102B28), Color(0xFF071B1A)) else listOf(Color(0xFFF1F8F4), Color(0xFFDDEFE7), Color(0xFFF7FBF8)))
-+        Brush.verticalGradient(if (nightMode) listOf(Color(0xFF050D18), Color(0xFF101D32), Color(0xFF07131F)) else listOf(Color(0xFFF1F8F4), Color(0xFFDDEFE7), Color(0xFFF7FBF8)))
++        Brush.verticalGradient(if (nightMode) listOf(Color(0xFF050612), Color(0xFF11102A), Color(0xFF080B1B)) else listOf(Color(0xFFF1F8F4), Color(0xFFDDEFE7), Color(0xFFF7FBF8)))
      )) {
 +        // Soft ambient colour pools create depth behind translucent glass surfaces.
 +        if (nightMode) {
-+            Box(Modifier.align(Alignment.TopEnd).offset(x = 74.dp, y = 82.dp).size(250.dp).blur(82.dp).background(Color(0xFF27C6B2).copy(alpha = .24f), CircleShape))
-+            Box(Modifier.align(Alignment.CenterStart).offset(x = (-105).dp, y = 18.dp).size(230.dp).blur(88.dp).background(Color(0xFF7C5CFF).copy(alpha = .19f), CircleShape))
-+            Box(Modifier.align(Alignment.BottomEnd).offset(x = 48.dp, y = 55.dp).size(220.dp).blur(86.dp).background(Color(0xFF35A7FF).copy(alpha = .16f), CircleShape))
++            Box(Modifier.align(Alignment.TopEnd).offset(x = 74.dp, y = 82.dp).size(250.dp).blur(82.dp).background(Color(0xFF8B5CF6).copy(alpha = .25f), CircleShape))
++            Box(Modifier.align(Alignment.CenterStart).offset(x = (-105).dp, y = 18.dp).size(230.dp).blur(88.dp).background(Color(0xFF22D3EE).copy(alpha = .20f), CircleShape))
++            Box(Modifier.align(Alignment.BottomEnd).offset(x = 48.dp, y = 55.dp).size(220.dp).blur(86.dp).background(Color(0xFFEC4899).copy(alpha = .18f), CircleShape))
 +        }
          if (backgroundUri != null) {
              AsyncImage(model = Uri.parse(backgroundUri), contentDescription = null,
