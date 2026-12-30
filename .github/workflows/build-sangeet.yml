@@ -38,7 +38,54 @@ jobs:
         run: |
           set -eux
           mkdir -p extracted/sangeet_work/app/src/main/res/drawable-nodpi
-          cp sangeet-background.webp.b64 extracted/sangeet_work/app/src/main/res/drawable-nodpi/sangeet_background.webp
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFilter
+          import math, random
+          W, H = 1080, 2400
+          base = Image.new("RGB", (W, H), (5, 6, 18))
+          glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+          layers = [
+              (0.78, 0.16, 760, (113, 66, 255), 175),
+              (0.18, 0.43, 700, (27, 190, 235), 145),
+              (0.82, 0.78, 820, (229, 55, 170), 125),
+              (0.35, 0.92, 520, (68, 91, 255), 90),
+          ]
+          for fx, fy, radius, rgb, strength in layers:
+              layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+              d = ImageDraw.Draw(layer)
+              cx, cy = int(W*fx), int(H*fy)
+              for r in range(radius, 0, -12):
+                  alpha = int(strength * (1 - r/radius) ** 1.7)
+                  d.ellipse((cx-r, cy-r, cx+r, cy+r), fill=(*rgb, alpha))
+              glow = Image.alpha_composite(glow, layer)
+          glow = glow.filter(ImageFilter.GaussianBlur(105))
+          base = Image.alpha_composite(base.convert("RGBA"), glow)
+          # Subtle flowing aurora ribbons, kept low-contrast behind the UI.
+          ribbons = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+          rd = ImageDraw.Draw(ribbons)
+          for i in range(7):
+              y0 = int(H*(0.22+i*0.095))
+              pts = []
+              for x in range(-100, W+120, 24):
+                  y = y0 + int(85*math.sin(x/185 + i*.72) + 32*math.sin(x/83+i))
+                  pts.append((x, y))
+              rd.line(pts, fill=(105, 105, 255, 15+i*2), width=46)
+          ribbons = ribbons.filter(ImageFilter.GaussianBlur(42))
+          base = Image.alpha_composite(base, ribbons)
+          # Fine, restrained stars.
+          stars = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+          sd = ImageDraw.Draw(stars)
+          random.seed(31)
+          for _ in range(135):
+              x, y = random.randrange(W), random.randrange(H)
+              a = random.randrange(18, 58)
+              r = random.choice((1, 1, 2))
+              sd.ellipse((x-r, y-r, x+r, y+r), fill=(220, 225, 255, a))
+          base = Image.alpha_composite(base, stars)
+          base.convert("RGB").save("extracted/sangeet_work/app/src/main/res/drawable-nodpi/sangeet_background.webp", "WEBP", quality=91, method=6)
+          print("Generated Aurora Glow AMOLED wallpaper.")
+          PY
           file extracted/sangeet_work/app/src/main/res/drawable-nodpi/sangeet_background.webp
           python3 - <<'PY'
           from pathlib import Path
@@ -71,7 +118,7 @@ jobs:
           insert = '''
           AsyncImage(model = R.drawable.sangeet_background, contentDescription = null,
               modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-          Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33000000), Color(0x66000000), Color(0x88000000)))))
+          Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x18000000), Color(0x38000000), Color(0x66000000)))))
           '''
           pos = s.index('        Column(Modifier.fillMaxSize()', a)
           s = s[:pos] + insert + '\n' + s[pos:]
