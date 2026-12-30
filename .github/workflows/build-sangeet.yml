@@ -493,6 +493,9 @@ jobs:
           manifest.write_text(xml)
           print('Launcher icon installed from uploaded PNG; manifest icon updated.')
           PY
+      - name: Inspect generated Kotlin around compiler errors
+        run: |
+          nl -ba extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt | sed -n '205,260p'
       - name: Build Glass debug APK
         run: |
           cd extracted/sangeet_work
