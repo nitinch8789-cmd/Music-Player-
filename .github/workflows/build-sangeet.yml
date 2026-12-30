@@ -338,7 +338,7 @@ jobs:
           ti = s.find(title)
           if ti < 0:
               raise SystemExit('Sangeet title not found')
-          line_end = s.find('\\n', ti)
+          line_end = s.find('\n', ti)
           if line_end < 0:
               raise SystemExit('Sangeet title line end not found')
           capsule = '''
