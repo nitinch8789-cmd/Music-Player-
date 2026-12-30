@@ -272,37 +272,90 @@ jobs:
               (draw / name).write_text(xml)
           print('Premium glass widget resources applied.')
           PY
-      - name: Convert mini player into floating glass popup
+      - name: Place mini player in header and remove Gaane strip
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path('extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt')
           s = p.read_text()
-          pattern = r'            // The old Library / Now Playing navigation bar is replaced by a persistent mini player\.\n            if \(currentSong != null\) \{\n                Spacer\(Modifier\.height\(10\.dp\)\)\n                MiniPlayer\(currentSong, controller,\n                    onExpand = \{ selectedSong = currentSong \},\n                    onNext = \{ controller\?\.seekToNextMediaItem\(\) \},\n                    onPrevious = \{ controller\?\.seekToPreviousMediaItem\(\) \}\)\n                Spacer\(Modifier\.height\(8\.dp\)\)\n            \}'
-          s, n = re.subn(pattern, '', s, count=1)
-          if n != 1:
-              raise SystemExit(f'Expected one inline mini player, removed {n}')
+          # Remove the old bottom floating overlay completely.
           anchor = '        if (selectedSong != null) {'
-          popup = '''        // Floating now-playing popup: overlays the library instead of occupying its layout.
-          if (currentSong != null) {
-              Box(
-                  Modifier.align(Alignment.BottomCenter)
-                      .navigationBarsPadding()
-                      .padding(horizontal = 18.dp, vertical = 12.dp)
-              ) {
+          if anchor not in s:
+              raise SystemExit('Now-playing dialog insertion anchor not found')
+          # Existing overlay was inserted immediately before this anchor.
+          marker = '// Floating now-playing popup: overlays the library instead of occupying its layout.'
+          if marker in s:
+              a = s.rfind(marker, 0, s.index(anchor))
+              b = s.index(anchor, a)
+              s = s[:a] + s[b:]
+          # Put the compact player directly beneath the Sangeet header, in the former Gaane area.
+          header_spacer = '            Spacer(Modifier.height(22.dp))\n            if (showSearch) {'
+          inline = '''            if (currentSong != null) {
                   MiniPlayer(currentSong, controller,
                       onExpand = { selectedSong = currentSong },
                       onNext = { controller?.seekToNextMediaItem() },
                       onPrevious = { controller?.seekToPreviousMediaItem() })
               }
-          }
-          '''
-          if anchor not in s:
-              raise SystemExit('Now-playing dialog insertion anchor not found')
-          s = s.replace(anchor, popup + anchor, 1)
+              Spacer(Modifier.height(16.dp))
+              if (showSearch) {'''
+          if header_spacer not in s:
+              raise SystemExit('Header insertion point not found')
+          s = s.replace(header_spacer, inline, 1)
+          # Remove the Gaane heading row, leaving the song list itself untouched.
+          gaane = 'Text("Gaane"'
+          gi = s.find(gaane)
+          if gi < 0:
+              raise SystemExit('Gaane heading not found')
+          row_start = s.rfind('Row(', 0, gi)
+          if row_start < 0:
+              raise SystemExit('Gaane heading Row not found')
+          # Match the Row call parentheses while respecting strings.
+          depth = 0
+          in_string = False
+          escaped = False
+          end = -1
+          i = row_start + 3
+          while i < len(s):
+              ch = s[i]
+              if in_string:
+                  if escaped: escaped = False
+                  elif ch == '\\\\': escaped = True
+                  elif ch == '"': in_string = False
+              else:
+                  if ch == '"': in_string = True
+                  elif ch == '(': depth += 1
+                  elif ch == ')':
+                      depth -= 1
+                      if depth == 0:
+                          end = i + 1
+                          break
+              i += 1
+          if end < 0:
+              raise SystemExit('Could not safely locate Gaane heading Row')
+          s = s[:row_start] + s[end:]
+          # Add a live track-number glass capsule beside the Sangeet title.
+          title = 'Text("Sangeet", fontSize = 38.sp'
+          ti = s.find(title)
+          if ti < 0:
+              raise SystemExit('Sangeet title not found')
+          line_end = s.find('\\n', ti)
+          if line_end < 0:
+              raise SystemExit('Sangeet title line end not found')
+          capsule = '''
+                  Box(
+                      Modifier.padding(start = 10.dp)
+                          .clip(RoundedCornerShape(12.dp))
+                          .background(Brush.linearGradient(listOf(Color.White.copy(.22f), Color(0x554B3D83), Color(0x4430C9C2))))
+                          .border(1.dp, Color.White.copy(.42f), RoundedCornerShape(12.dp))
+                          .padding(horizontal = 10.dp, vertical = 5.dp),
+                      contentAlignment = Alignment.Center
+                  ) {
+                      Text(String.format("%02d", ((controller?.currentMediaItemIndex ?: -1) + 1).coerceAtLeast(0)),
+                          color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                  }'''
+          s = s[:line_end] + capsule + s[line_end:]
           p.write_text(s)
-          print('Mini player is now a floating glass popup overlay at the bottom of the screen.')
+          print('Mini player moved below Sangeet header; Gaane heading and bottom overlay removed; live track index capsule added.')
           PY
       - name: Make mini player fully Liquid Glass
         run: |
