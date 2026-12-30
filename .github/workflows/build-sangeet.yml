@@ -304,6 +304,95 @@ jobs:
           p.write_text(s)
           print('Mini player is now a floating glass popup overlay at the bottom of the screen.')
           PY
+      - name: Make mini player fully Liquid Glass
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('extracted/sangeet_work/app/src/main/java/com/chaudhary/music/MainActivity.kt')
+          s = p.read_text()
+          candidates = ['private fun MiniPlayer(', 'private fun MiniPlayer ']
+          start = next((s.find(x) for x in candidates if s.find(x) >= 0), -1)
+          if start < 0:
+              raise SystemExit('MiniPlayer composable not found; refusing to alter unrelated UI')
+          brace = s.find('{', start)
+          if brace < 0:
+              raise SystemExit('MiniPlayer function body not found')
+          depth = 0
+          in_string = False
+          triple = False
+          escaped = False
+          end = -1
+          i = brace
+          while i < len(s):
+              ch = s[i]
+              if in_string:
+                  if triple:
+                      if s.startswith('"""', i):
+                          in_string = False
+                          triple = False
+                          i += 3
+                          continue
+                  elif escaped:
+                      escaped = False
+                  elif ch == '\\\\':
+                      escaped = True
+                  elif ch == '"':
+                      in_string = False
+              else:
+                  if s.startswith('"""', i):
+                      in_string = True
+                      triple = True
+                      i += 3
+                      continue
+                  if ch == '"':
+                      in_string = True
+                  elif ch == '{':
+                      depth += 1
+                  elif ch == '}':
+                      depth -= 1
+                      if depth == 0:
+                          end = i
+                          break
+              i += 1
+          if end < 0:
+              raise SystemExit('Could not safely locate MiniPlayer function end')
+          body = s[brace + 1:end]
+          if 'LIQUID GLASS MINI PLAYER' in body:
+              print('Liquid Glass mini player already applied.')
+          else:
+              wrapped = '''
+              // LIQUID GLASS MINI PLAYER — translucent layered glass, specular rim and soft aurora.
+              Box(
+                  Modifier.fillMaxWidth()
+                      .shadow(22.dp, RoundedCornerShape(28.dp), ambientColor = Color(0x668B5CF6), spotColor = Color(0x4422D3EE))
+                      .clip(RoundedCornerShape(28.dp))
+                      .background(Brush.linearGradient(listOf(
+                          Color.White.copy(alpha = .22f),
+                          Color(0xCC24213F),
+                          Color(0xAA10182B),
+                          Color.White.copy(alpha = .075f)
+                      )))
+                      .border(1.dp, Brush.linearGradient(listOf(
+                          Color.White.copy(alpha = .62f),
+                          Color(0x668B5CF6),
+                          Color(0x5522D3EE),
+                          Color.White.copy(alpha = .18f)
+                      )), RoundedCornerShape(28.dp))
+              ) {
+                  Box(Modifier.fillMaxWidth().height(1.dp).background(
+                      Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(.72f), Color(0x668B5CF6), Color.Transparent))
+                  ))
+                  Box(Modifier.fillMaxWidth().padding(1.dp)) {
+              ''' + body + '''
+                  }
+                  Box(Modifier.fillMaxWidth().height(30.dp).align(Alignment.TopCenter)
+                      .background(Brush.verticalGradient(listOf(Color.White.copy(.10f), Color.Transparent))))
+              }
+              '''
+              s = s[:brace + 1] + wrapped + s[end:]
+              p.write_text(s)
+              print('MiniPlayer wrapped in full Liquid Glass surface; playback controls and callbacks preserved.')
+          PY
       - name: Apply uploaded full-size Sangeet launcher icon
         run: |
           python3 - <<'PY'
