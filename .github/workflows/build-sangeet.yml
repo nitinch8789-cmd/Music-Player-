@@ -338,9 +338,30 @@ jobs:
           ti = s.find(title)
           if ti < 0:
               raise SystemExit('Sangeet title not found')
-          line_end = s.find('\n', ti)
-          if line_end < 0:
-              raise SystemExit('Sangeet title line end not found')
+          # Find the end of the complete Text(...) call, not merely its first line.
+          depth = 0
+          in_string = False
+          escaped = False
+          call_end = -1
+          i = ti + len('Text')
+          while i < len(s):
+              ch = s[i]
+              if in_string:
+                  if escaped: escaped = False
+                  elif ch == '\\\\': escaped = True
+                  elif ch == '"': in_string = False
+              else:
+                  if ch == '"': in_string = True
+                  elif ch == '(':
+                      depth += 1
+                  elif ch == ')':
+                      depth -= 1
+                      if depth == 0:
+                          call_end = i + 1
+                          break
+              i += 1
+          if call_end < 0:
+              raise SystemExit('Could not safely locate complete Sangeet title Text call')
           capsule = '''
                   Box(
                       Modifier.padding(start = 10.dp)
@@ -353,7 +374,7 @@ jobs:
                       Text(String.format("%02d", ((controller?.currentMediaItemIndex ?: -1) + 1).coerceAtLeast(0)),
                           color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                   }'''
-          s = s[:line_end] + capsule + s[line_end:]
+          s = s[:call_end] + capsule + s[call_end:]
           p.write_text(s)
           print('Mini player moved below Sangeet header; Gaane heading and bottom overlay removed; live track index capsule added.')
           PY
